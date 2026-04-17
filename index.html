@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Ajaia — Priority Engine</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0D1117;
+  --ink2: #1E2530;
+  --muted: #6B7280;
+  --sub: #9CA3AF;
+  --line: #E5E7EB;
+  --bg: #F7F8FA;
+  --white: #FFFFFF;
+  --risk: #DC2626;
+  --risk-bg: #FEF2F2;
+  --risk-border: #FECACA;
+  --warm: #D97706;
+  --warm-bg: #FFFBEB;
+  --warm-border: #FDE68A;
+  --opp: #059669;
+  --opp-bg: #F0FDF4;
+  --opp-border: #A7F3D0;
+  --blue: #2563EB;
+  --blue-bg: #EFF6FF;
+  --blue-border: #BFDBFE;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--ink); font-family: 'DM Sans', sans-serif; min-height: 100vh; }
+
+/* LAYOUT */
+.shell { max-width: 1100px; margin: 0 auto; padding: 0 28px 60px; }
+
+/* HEADER */
+.topbar { display: flex; align-items: center; justify-content: space-between; padding: 20px 0 0; border-bottom: 1px solid var(--line); padding-bottom: 16px; margin-bottom: 32px; }
+.brand { display: flex; align-items: baseline; gap: 10px; }
+.brand-name { font-family: 'DM Serif Display', serif; font-size: 22px; letter-spacing: -0.5px; color: var(--ink); }
+.brand-tag { font-size: 11px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+.user-row { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--muted); }
+.ava { width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; }
+.date-label { font-size: 12px; color: var(--sub); }
+
+/* DATE BANNER */
+.date-banner { background: var(--ink); color: #fff; border-radius: 12px; padding: 20px 28px; margin-bottom: 28px; display: flex; align-items: center; justify-content: space-between; }
+.date-banner-left { }
+.date-main { font-family: 'DM Serif Display', serif; font-size: 28px; letter-spacing: -0.5px; }
+.date-sub { font-size: 13px; color: rgba(255,255,255,0.55); margin-top: 3px; }
+.day-score { display: flex; align-items: center; gap: 24px; }
+.score-item { text-align: center; }
+.score-val { font-family: 'DM Serif Display', serif; font-size: 26px; color: #fff; line-height: 1; }
+.score-val.red { color: #FCA5A5; }
+.score-val.amber { color: #FCD34D; }
+.score-val.green { color: #6EE7B7; }
+.score-label { font-size: 10px; color: rgba(255,255,255,0.45); text-transform: uppercase; letter-spacing: 1px; margin-top: 3px; }
+.score-divider { width: 1px; height: 40px; background: rgba(255,255,255,0.12); }
+
+/* PRIORITY SECTION */
+.section-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 16px; }
+.section-title { font-family: 'DM Serif Display', serif; font-size: 22px; color: var(--ink); letter-spacing: -0.3px; }
+.section-note { font-size: 12px; color: var(--muted); font-style: italic; }
+
+/* PRIORITY CARD */
+.priority-cards { display: flex; flex-direction: column; gap: 14px; margin-bottom: 40px; }
+.pcard { background: var(--white); border-radius: 12px; border: 1px solid var(--line); overflow: hidden; transition: box-shadow 0.15s; }
+.pcard:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.07); }
+.pcard.risk { border-color: var(--risk-border); }
+.pcard.warm { border-color: var(--warm-border); }
+.pcard.opp { border-color: var(--opp-border); }
+.pcard-top { display: flex; align-items: stretch; }
+.pcard-rank { width: 56px; display: flex; align-items: center; justify-content: center; font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--sub); border-right: 1px solid var(--line); flex-shrink: 0; padding: 20px 0; }
+.pcard.risk .pcard-rank { background: var(--risk-bg); color: var(--risk); border-color: var(--risk-border); }
+.pcard.warm .pcard-rank { background: var(--warm-bg); color: var(--warm); border-color: var(--warm-border); }
+.pcard.opp .pcard-rank { background: var(--opp-bg); color: var(--opp); border-color: var(--opp-border); }
+
+.pcard-body { flex: 1; padding: 18px 20px; }
+.pcard-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 8px; }
+.pcard-name { font-weight: 600; font-size: 16px; color: var(--ink); }
+.pcard-company { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.signal-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; letter-spacing: 0.3px; white-space: nowrap; }
+.badge-risk { background: var(--risk-bg); color: var(--risk); border: 1px solid var(--risk-border); }
+.badge-warm { background: var(--warm-bg); color: var(--warm); border: 1px solid var(--warm-border); }
+.badge-opp { background: var(--opp-bg); color: var(--opp); border: 1px solid var(--opp-border); }
+
+/* BE Insight */
+.be-insight { background: var(--bg); border-radius: 8px; padding: 10px 14px; margin: 10px 0; font-size: 13px; color: var(--ink2); line-height: 1.55; border-left: 3px solid var(--line); }
+.pcard.risk .be-insight { border-left-color: var(--risk); background: var(--risk-bg); }
+.pcard.warm .be-insight { border-left-color: var(--warm); background: var(--warm-bg); }
+.pcard.opp .be-insight { border-left-color: var(--opp); background: var(--opp-bg); }
+.be-label { font-size: 9px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--sub); font-weight: 600; margin-bottom: 4px; }
+
+/* Draft */
+.draft-row { margin: 12px 0 0; }
+.draft-toggle { font-size: 12px; color: var(--blue); cursor: pointer; display: flex; align-items: center; gap: 5px; width: fit-content; }
+.draft-toggle:hover { text-decoration: underline; }
+.draft-box { margin-top: 10px; background: var(--blue-bg); border: 1px solid var(--blue-border); border-radius: 8px; padding: 14px; font-size: 13px; color: var(--ink2); line-height: 1.65; white-space: pre-wrap; display: none; }
+.draft-box.open { display: block; }
+.draft-footer { display: flex; justify-content: flex-end; margin-top: 8px; gap: 8px; }
+
+/* Action row */
+.pcard-actions { display: flex; align-items: center; gap: 8px; padding: 14px 20px; background: var(--bg); border-top: 1px solid var(--line); }
+.act-btn { padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid; transition: all 0.15s; font-family: 'DM Sans', sans-serif; }
+.act-primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+.act-primary:hover { background: var(--ink2); }
+.pcard.risk .act-primary { background: var(--risk); border-color: var(--risk); }
+.pcard.warm .act-primary { background: var(--warm); border-color: var(--warm); }
+.pcard.opp .act-primary { background: var(--opp); border-color: var(--opp); }
+.act-secondary { background: transparent; color: var(--muted); border-color: var(--line); }
+.act-secondary:hover { color: var(--ink); border-color: #D1D5DB; }
+.act-spacer { flex: 1; }
+.commitment-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.commitment-row input[type=time] { border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; font-size: 12px; color: var(--ink); background: var(--white); font-family: 'DM Sans', sans-serif; }
+.nudge-text { font-size: 11px; color: var(--sub); font-style: italic; }
+
+/* Social proof stat */
+.sp-stat { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); background: var(--white); border: 1px solid var(--line); border-radius: 20px; padding: 3px 10px; }
+
+/* PIPELINE TABLE */
+.pipeline-section { }
+.pipeline-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.pipeline-tabs { display: flex; gap: 4px; }
+.tab { padding: 5px 14px; font-size: 12px; border-radius: 20px; cursor: pointer; border: 1px solid var(--line); color: var(--muted); background: transparent; transition: all 0.1s; font-family: 'DM Sans', sans-serif; }
+.tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+.pipeline-table { width: 100%; border-collapse: separate; border-spacing: 0 3px; }
+.pipeline-table thead th { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--sub); padding: 6px 12px; text-align: left; font-weight: 500; }
+.pipeline-table tbody tr { background: var(--white); cursor: pointer; }
+.pipeline-table tbody tr:hover { background: #F9FAFB; }
+.pipeline-table tbody td { padding: 11px 12px; font-size: 13px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.pipeline-table tbody td:first-child { border-left: 1px solid var(--line); border-radius: 8px 0 0 8px; }
+.pipeline-table tbody td:last-child { border-right: 1px solid var(--line); border-radius: 0 8px 8px 0; }
+.health-bar { height: 4px; border-radius: 2px; width: 60px; background: #E5E7EB; overflow: hidden; margin-top: 4px; }
+.health-fill { height: 100%; border-radius: 2px; }
+.score-chip { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px; }
+.stage-pill { font-size: 11px; font-weight: 500; padding: 3px 9px; border-radius: 20px; }
+
+/* LOG MODAL */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 100; display: none; align-items: flex-end; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal-sheet { background: var(--white); border-radius: 16px 16px 0 0; padding: 28px 32px 40px; width: 100%; max-width: 560px; animation: slideUp 0.22s cubic-bezier(.16,1,.3,1); }
+@keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.modal-title { font-family: 'DM Serif Display', serif; font-size: 22px; margin-bottom: 4px; }
+.modal-sub { font-size: 13px; color: var(--muted); margin-bottom: 22px; }
+.form-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); font-weight: 500; margin-bottom: 6px; display: block; }
+.form-input, .form-select, .form-textarea { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 14px; color: var(--ink); background: var(--white); font-family: 'DM Sans', sans-serif; outline: none; margin-bottom: 16px; }
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--blue); }
+.form-textarea { min-height: 90px; resize: vertical; }
+.modal-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+.modal-footer .nudge { font-size: 12px; color: var(--sub); font-style: italic; }
+
+/* TOAST */
+.toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 24px; border-radius: 10px; font-size: 13px; font-weight: 500; z-index: 200; display: none; animation: fadeUp 0.2s ease; white-space: nowrap; }
+@keyframes fadeUp { from { transform: translateX(-50%) translateY(8px); opacity: 0; } to { transform: translateX(-50%) translateY(0); opacity: 1; } }
+
+/* COMMITTED STATE */
+.pcard.committed { opacity: 0.55; }
+.committed-stamp { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--opp); font-weight: 500; }
+
+/* Page load animation */
+.pcard { animation: cardIn 0.3s ease both; }
+.pcard:nth-child(1) { animation-delay: 0.05s; }
+.pcard:nth-child(2) { animation-delay: 0.12s; }
+.pcard:nth-child(3) { animation-delay: 0.19s; }
+@keyframes cardIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="brand">
+      <span class="brand-name">Ajaia</span>
+      <span class="brand-tag">Priority Engine</span>
+    </div>
+    <div class="user-row">
+      <span class="date-label">Friday, April 17</span>
+      <span style="color:var(--line)">|</span>
+      <span>Ada Tuana</span>
+      <div class="ava">AT</div>
+    </div>
+  </div>
+
+  <!-- DATE BANNER -->
+  <div class="date-banner">
+    <div class="date-banner-left">
+      <div class="date-main">Good morning, Ada.</div>
+      <div class="date-sub">You have 3 relationships that need your attention today.</div>
+    </div>
+    <div class="day-score">
+      <div class="score-item"><div class="score-val red">3</div><div class="score-label">At risk</div></div>
+      <div class="score-divider"></div>
+      <div class="score-item"><div class="score-val amber">7</div><div class="score-label">Watch</div></div>
+      <div class="score-divider"></div>
+      <div class="score-item"><div class="score-val green">14</div><div class="score-label">On track</div></div>
+    </div>
+  </div>
+
+  <!-- PRIORITY CARDS -->
+  <div class="section-head">
+    <div class="section-title">Today's Priorities</div>
+    <div class="section-note">Ranked by risk × deal value × timing window</div>
+  </div>
+
+  <div class="priority-cards">
+
+    <!-- CARD 1: RISK -->
+    <div class="pcard risk" id="card1">
+      <div class="pcard-top">
+        <div class="pcard-rank">1</div>
+        <div class="pcard-body">
+          <div class="pcard-header">
+            <div>
+              <div class="pcard-name">Meridian Health Partners</div>
+              <div class="pcard-company">Healthcare · Enterprise · $82k ARR</div>
+            </div>
+            <span class="signal-badge badge-risk">⚠ Deal at risk</span>
+          </div>
+          <div class="be-insight">
+            <div class="be-label">Why now</div>
+            Proposal sent 22 days ago. No response. James mentioned a board approval window closing <strong>this week</strong>. Deals at this stage that go silent for &gt;21 days close 60% less often.
+          </div>
+          <div class="draft-row">
+            <div class="draft-toggle" onclick="toggleDraft('draft1')">▸ See AI-drafted follow-up</div>
+            <div class="draft-box" id="draft1">Hi James,
+
+Just following up on the pilot proposal I sent on April 3rd. I know your board review window is closing this week — wanted to make sure you had everything you need to move it forward.
+
+Happy to jump on a 15-min call tomorrow if that would help. What does your schedule look like?
+
+— Ada</div>
+          </div>
+        </div>
+      </div>
+      <div class="pcard-actions">
+        <button class="act-btn act-primary" onclick="commitAction('card1', 'Send follow-up to James at Meridian')">Send now</button>
+        <button class="act-btn act-secondary" onclick="toggleDraft('draft1')">Edit draft</button>
+        <button class="act-btn act-secondary" onclick="snooze('card1')">Snooze 2h</button>
+        <div class="act-spacer"></div>
+        <div class="commitment-row">
+          <span>Commit to act by</span>
+          <input type="time" value="10:00"/>
+          <span class="sp-stat">Reps who act on day 1 close 2.4× more</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 2: WARM INTENT -->
+    <div class="pcard warm" id="card2">
+      <div class="pcard-top">
+        <div class="pcard-rank">2</div>
+        <div class="pcard-body">
+          <div class="pcard-header">
+            <div>
+              <div class="pcard-name">Braxwell Capital</div>
+              <div class="pcard-company">Finance · Enterprise · $105k ARR</div>
+            </div>
+            <span class="signal-badge badge-warm">⬆ High intent signal</span>
+          </div>
+          <div class="be-insight">
+            <div class="be-label">Why now</div>
+            Diana asked detailed implementation questions on April 6 — a strong buying signal. Their internal review closes <strong>April 15</strong>. You're 2 days away from the decision window. Silence now risks losing the momentum you built in that call.
+          </div>
+          <div class="draft-row">
+            <div class="draft-toggle" onclick="toggleDraft('draft2')">▸ See AI-drafted check-in</div>
+            <div class="draft-box" id="draft2">Hi Diana,
+
+Wanted to check in as you wrap up the internal review this week. Happy to answer any final questions from the IT team — or loop in anyone else if useful.
+
+Looking forward to hearing how it lands.
+
+— Ada</div>
+          </div>
+        </div>
+      </div>
+      <div class="pcard-actions">
+        <button class="act-btn act-primary" onclick="commitAction('card2', 'Send check-in to Diana at Braxwell')">Send check-in</button>
+        <button class="act-btn act-secondary" onclick="snooze('card2')">Snooze to Monday</button>
+        <div class="act-spacer"></div>
+        <div class="commitment-row">
+          <span class="sp-stat">High-intent accounts lose momentum after 48h of silence</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 3: OPPORTUNITY -->
+    <div class="pcard opp" id="card3">
+      <div class="pcard-top">
+        <div class="pcard-rank">3</div>
+        <div class="pcard-body">
+          <div class="pcard-header">
+            <div>
+              <div class="pcard-name">Lumira Analytics</div>
+              <div class="pcard-company">Data & Analytics · Mid-Market · $34k ARR</div>
+            </div>
+            <span class="signal-badge badge-opp">→ Open commitment</span>
+          </div>
+          <div class="be-insight">
+            <div class="be-label">Why now</div>
+            Marco asked for an updated pricing sheet 9 days ago. You haven't sent it. He said he can move fast if the numbers work — this is the easiest close on your board right now. Unmet commitments erode trust faster than anything else.
+          </div>
+          <div class="draft-row">
+            <div class="draft-toggle" onclick="toggleDraft('draft3')">▸ See AI-drafted send</div>
+            <div class="draft-box" id="draft3">Hi Marco,
+
+Attaching the updated pricing sheet with the volume discount tiers we discussed. Happy to walk through it together if you want — should only take 10 minutes.
+
+Let me know what you think!
+
+— Ada</div>
+          </div>
+        </div>
+      </div>
+      <div class="pcard-actions">
+        <button class="act-btn act-primary" onclick="commitAction('card3', 'Send pricing sheet to Marco at Lumira')">Send pricing sheet</button>
+        <button class="act-btn act-secondary" onclick="snooze('card3')">Remind me end of day</button>
+        <div class="act-spacer"></div>
+        <div class="sp-stat">Simplest close on your board today</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- PIPELINE TABLE -->
+  <div class="pipeline-section">
+    <div class="pipeline-head">
+      <div class="section-title" style="font-size:18px">Full Pipeline</div>
+      <div class="pipeline-tabs">
+        <button class="tab active">All <span style="opacity:.5;font-size:11px">24</span></button>
+        <button class="tab">Active</button>
+        <button class="tab">Stalled</button>
+        <button class="tab">Prospect</button>
+      </div>
+    </div>
+    <table class="pipeline-table">
+      <thead>
+        <tr>
+          <th>Account</th>
+          <th>Stage</th>
+          <th>Priority Score</th>
+          <th>Last Contact</th>
+          <th>Signal</th>
+          <th>Next Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr onclick="toast('Opening Kova Technologies...')">
+          <td><div style="font-weight:500">Kova Technologies</div><div style="font-size:11px;color:var(--muted)">SaaS · Mid-Market</div></td>
+          <td><span class="stage-pill" style="background:#FEF3C7;color:#92400E">Stalled</span></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="score-chip" style="background:#FEF2F2;color:#991B1B">74</span>
+              <div class="health-bar"><div class="health-fill" style="width:74%;background:#DC2626"></div></div>
+            </div>
+          </td>
+          <td style="color:var(--muted);font-size:13px">31 days</td>
+          <td><span style="font-size:12px;color:var(--risk)">⚠ Ghosting risk</span></td>
+          <td style="font-size:12px;color:var(--muted)">Re-engage Priya</td>
+        </tr>
+        <tr onclick="toast('Opening Stratos Consulting...')">
+          <td><div style="font-weight:500">Stratos Consulting</div><div style="font-size:11px;color:var(--muted)">Prof. Services · SMB</div></td>
+          <td><span class="stage-pill" style="background:#EDE9FE;color:#5B21B6">Prospect</span></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="score-chip" style="background:#FEF2F2;color:#991B1B">68</span>
+              <div class="health-bar"><div class="health-fill" style="width:68%;background:#DC2626"></div></div>
+            </div>
+          </td>
+          <td style="color:var(--muted);font-size:13px">18 days</td>
+          <td><span style="font-size:12px;color:var(--warm)">↻ No response</span></td>
+          <td style="font-size:12px;color:var(--muted)">Personalized nudge</td>
+        </tr>
+        <tr onclick="toast('Opening Vela Infrastructure...')">
+          <td><div style="font-weight:500">Vela Infrastructure</div><div style="font-size:11px;color:var(--muted)">Construction Tech · SMB</div></td>
+          <td><span class="stage-pill" style="background:#EDE9FE;color:#5B21B6">Prospect</span></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="score-chip" style="background:#F0FDF4;color:#166534">22</span>
+              <div class="health-bar"><div class="health-fill" style="width:22%;background:#059669"></div></div>
+            </div>
+          </td>
+          <td style="color:var(--muted);font-size:13px">3 days</td>
+          <td><span style="font-size:12px;color:var(--opp)">✦ Fresh contact</span></td>
+          <td style="font-size:12px;color:var(--muted)">Intro email</td>
+        </tr>
+        <tr onclick="toast('Opening Orion Energy Group...')">
+          <td><div style="font-weight:500">Orion Energy Group</div><div style="font-size:11px;color:var(--muted)">Energy · Enterprise</div></td>
+          <td><span class="stage-pill" style="background:#DCFCE7;color:#166534">Closed</span></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="score-chip" style="background:#F0FDF4;color:#166534">18</span>
+              <div class="health-bar"><div class="health-fill" style="width:18%;background:#059669"></div></div>
+            </div>
+          </td>
+          <td style="color:var(--muted);font-size:13px">5 days</td>
+          <td><span style="font-size:12px;color:var(--opp)">✓ Implementation</span></td>
+          <td style="font-size:12px;color:var(--muted)">30-day check-in</td>
+        </tr>
+        <tr><td colspan="6" style="text-align:center;padding:14px;font-size:12px;color:var(--sub)">+ 20 more accounts · sorted by priority score</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<!-- LOG MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal-sheet">
+    <div class="modal-title">Log an interaction</div>
+    <div class="modal-sub">Takes 20 seconds. Keeps your priorities accurate.</div>
+    <label class="form-label">Account</label>
+    <select class="form-select">
+      <option>Meridian Health Partners</option>
+      <option>Braxwell Capital</option>
+      <option>Lumira Analytics</option>
+      <option>Kova Technologies</option>
+      <option>Stratos Consulting</option>
+    </select>
+    <label class="form-label">What happened?</label>
+    <textarea class="form-textarea" placeholder="e.g. Called James — confirmed budget approved, wants a decision call next week..."></textarea>
+    <div class="modal-footer">
+      <span class="nudge">Logging resets your re-engagement clock</span>
+      <div style="display:flex;gap:8px">
+        <button class="act-btn act-secondary" onclick="document.getElementById('modal').classList.remove('open')">Cancel</button>
+        <button class="act-btn act-primary" onclick="submitLog()" style="background:var(--ink);border-color:var(--ink)">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast-el"></div>
+
+<!-- FLOATING LOG BUTTON -->
+<button onclick="document.getElementById('modal').classList.add('open')" style="position:fixed;bottom:28px;right:28px;background:var(--ink);color:#fff;border:none;border-radius:12px;padding:12px 20px;font-size:14px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;box-shadow:0 4px 16px rgba(0,0,0,0.2);z-index:50">+ Log interaction</button>
+
+<script>
+function toggleDraft(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('open');
+  const toggle = el.previousElementSibling;
+  toggle.textContent = el.classList.contains('open') ? '▾ Hide draft' : '▸ See AI-drafted ' + (id === 'draft1' ? 'follow-up' : id === 'draft2' ? 'check-in' : 'send');
+}
+
+function commitAction(cardId, label) {
+  const card = document.getElementById(cardId);
+  const actions = card.querySelector('.pcard-actions');
+  actions.innerHTML = `<span class="committed-stamp">✓ Committed — ${label}</span><div class="act-spacer"></div><button class="act-btn act-secondary" onclick="uncommit('${cardId}')">Undo</button>`;
+  card.classList.add('committed');
+  toast(`Committed: ${label}`);
+}
+
+function uncommit(cardId) {
+  location.reload();
+}
+
+function snooze(cardId) {
+  toast('Snoozed — will resurface at the right time');
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modal')) document.getElementById('modal').classList.remove('open');
+}
+
+function submitLog() {
+  document.getElementById('modal').classList.remove('open');
+  toast('Interaction logged — priority scores updated');
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast-el');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3000);
+}
+
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.onclick = function() {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+  };
+});
+</script>
+</body>
+</html>
